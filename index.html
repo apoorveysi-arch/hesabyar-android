@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#176b55">
+<meta name="description" content="حساب‌یار امیر و نازنین؛ مدیریت دخل و خرج خانواده">
+<title>حساب‌یار امیر و نازنین</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--green:#176b55;--bg:#f4f7f5;--card:#fff;--text:#18332b;--muted:#718078;--line:#e4ece7;--red:#bd4a4a;--gold:#a97919}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,"Vazirmatn",sans-serif;font-size:14px}
+header{background:linear-gradient(135deg,#176b55,#23866a);color:white;padding:24px 18px 28px;border-radius:0 0 24px 24px}
+.wrap{max-width:760px;margin:auto;padding:0 14px}header .top{display:flex;justify-content:space-between;align-items:center}h1{font-size:20px;margin:0}header p{opacity:.85;margin:8px 0 0;font-size:12px}
+main{padding:16px 0 38px}.balance{background:#fff;color:var(--text);border-radius:18px;padding:17px;margin-top:-12px;box-shadow:0 5px 22px #153d2b12}
+.balance small,.muted{color:var(--muted)}.amount{font-size:28px;font-weight:bold;margin:8px 0 14px;direction:ltr;text-align:right}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#f5f8f6;padding:12px;border-radius:12px}.stat b{display:block;margin-top:7px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px}
+h2{font-size:16px;margin:4px 0 13px}.btn{border:0;border-radius:12px;padding:12px 14px;font:inherit;font-weight:bold;cursor:pointer;background:var(--green);color:white}.btn.secondary{background:#edf4f0;color:var(--green)}.btn.danger{background:#fff0f0;color:var(--red)}.btn.full{width:100%}
+.actions{display:flex;gap:8px}.actions .btn{flex:1}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 6px}input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;font:inherit;color:var(--text)}
+.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tx{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:8px}.tx:last-child{border:0}.tx strong{display:block;font-size:13px}.tx small{color:var(--muted);font-size:11px}.pos{color:var(--green);font-weight:bold;white-space:nowrap}.neg{color:var(--red);font-weight:bold;white-space:nowrap}
+.txbuttons{display:flex;gap:5px;margin-top:6px}.txbuttons button{border:0;background:#f0f4f1;border-radius:8px;padding:5px 8px;color:#40584e}
+.note{font-size:11px;line-height:1.9;color:var(--muted)}.pill{font-size:11px;background:#eaf4ef;color:var(--green);padding:5px 8px;border-radius:20px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="top"><h1>حساب‌یار امیر و نازنین</h1><span class="pill">نسخه آزمایشی</span></div><p>دخل‌وخرج خانواده، ساده و مرتب</p></div></header>
+<main class="wrap">
+<section class="balance">
+ <small>موجودی کل ثبت‌شده</small><div class="amount" id="total">۰ تومان</div>
+ <div class="stats">
+  <div class="stat"><small>درآمدها</small><b id="income">۰</b></div>
+  <div class="stat"><small>هزینه‌ها</small><b id="expense">۰</b></div>
+ </div>
+</section>
+<div class="grid">
+ <div class="card"><small class="muted">سهم امیر</small><h2 id="amirBalance">۰ تومان</h2></div>
+ <div class="card"><small class="muted">سهم نازنین</small><h2 id="nazBalance">۰ تومان</h2></div>
+ <div class="card"><small class="muted">تعداد تراکنش‌ها</small><h2 id="count">۰</h2></div>
+ <div class="card"><small class="muted">آخرین بروزرسانی</small><h2 id="updated" style="font-size:12px">—</h2></div>
+</div>
+<section class="card">
+<h2 id="formTitle">ثبت درآمد یا هزینه</h2>
+<form id="txForm">
+<input type="hidden" id="editId">
+<div class="formrow"><div><label>نوع تراکنش</label><select id="type"><option value="expense">هزینه</option><option value="income">درآمد</option></select></div>
+<div><label>به نام چه کسی؟</label><select id="owner"><option value="amir">امیر</option><option value="nazanin">نازنین</option></select></div></div>
+<div class="formrow"><div><label>مبلغ (تومان)</label><input id="amountInput" type="number" min="1" inputmode="numeric" placeholder="مثلاً ۱۵۰۰۰۰" required></div>
+<div><label>تاریخ شمسی (سال/ماه/روز)</label><input id="date" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۱۸" maxlength="10" required></div></div>
+<label>عنوان / دسته‌بندی</label><input id="titleInput" maxlength="70" placeholder="مثلاً خرید خانه، حقوق، کرایه" required>
+<div style="height:12px"></div><div class="actions"><button class="btn" type="submit" id="saveBtn">ثبت تراکنش</button><button class="btn secondary" type="button" id="cancelEdit" style="display:none">انصراف</button></div>
+</form>
+</section>
+<section class="card" style="margin-top:14px">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2>تراکنش‌ها</h2><button class="btn secondary" id="exportBtn" type="button">خروجی پشتیبان</button></div>
+<div id="transactions"><p class="note">هنوز تراکنشی ثبت نشده است.</p></div>
+</section>
+<section class="card" style="margin-top:14px">
+<h2>پشتیبان و انتقال اطلاعات</h2>
+<p class="note">اطلاعات این نسخه فعلاً فقط روی همین مرورگر ذخیره می‌شود. برای انتقال به گوشی دیگر، از خروجی پشتیبان استفاده و فایل را در آن گوشی بازیابی کنید.</p>
+<label>بازیابی فایل پشتیبان</label><input type="file" id="importFile" accept="application/json">
+<div class="actions" style="margin-top:12px"><button class="btn secondary full" id="clearBtn" type="button">پاک‌کردن همه اطلاعات</button></div>
+</section>
+<p class="note">این نسخه آزمایشی است؛ هنوز به حساب بانکی بلو، پیامک بانکی یا همگام‌سازی آنلاین متصل نیست. اطلاعات بانکی محرمانه را در برنامه وارد نکنید.</p>
+</main><footer>حساب‌یار • نسخه اولیه محلی</footer>
+<script>
+const $=id=>document.getElementById(id);
+let items=[]; try{items=JSON.parse(localStorage.getItem('hesabyar_tx')||'[]')}catch(e){items=[]}
+const fmt=n=>new Intl.NumberFormat('fa-IR').format(Math.round(n||0));
+const today=()=>{
+ const parts=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const get=t=>parts.find(p=>p.type===t)?.value||'';
+ return get('year')+'/'+get('month').padStart(2,'0')+'/'+get('day').padStart(2,'0');
+};
+const normalizeDate=v=>v.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/-/g,'/').trim();
+
+$('date').value=today();
+function persist(){localStorage.setItem('hesabyar_tx',JSON.stringify(items));render()}
+function totals(owner){let inc=0,exp=0;items.filter(x=>!owner||x.owner===owner).forEach(x=>{if(x.type==='income')inc+=x.amount;else exp+=x.amount});return {inc,exp,bal:inc-exp}}
+function render(){
+ let t=totals(),a=totals('amir'),n=totals('nazanin');
+ $('total').textContent=fmt(t.bal)+' تومان';$('income').textContent=fmt(t.inc)+' تومان';$('expense').textContent=fmt(t.exp)+' تومان';
+ $('amirBalance').textContent=fmt(a.bal)+' تومان';$('nazBalance').textContent=fmt(n.bal)+' تومان';$('count').textContent=fmt(items.length);
+ $('updated').textContent=new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
+ let box=$('transactions');box.innerHTML='';
+ if(!items.length){box.innerHTML='<p class="note">هنوز تراکنشی ثبت نشده است.</p>';return}
+ [...items].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).forEach(x=>{
+  let div=document.createElement('div');div.className='tx';
+  let left=document.createElement('div');let title=document.createElement('strong');title.textContent=x.title;
+  let meta=document.createElement('small');meta.textContent=(x.owner==='amir'?'امیر':'نازنین')+' • '+x.date+' • '+(x.type==='income'?'درآمد':'هزینه');
+  left.append(title,meta);
+  let right=document.createElement('div');right.style.textAlign='left';
+  let val=document.createElement('div');val.className=x.type==='income'?'pos':'neg';val.textContent=(x.type==='income'?'+':'−')+fmt(x.amount);
+  let btns=document.createElement('div');btns.className='txbuttons';
+  let edit=document.createElement('button');edit.textContent='ویرایش';edit.onclick=()=>editTx(x.id);
+  let del=document.createElement('button');del.textContent='حذف';del.onclick=()=>{if(confirm('این تراکنش حذف شود؟')){items=items.filter(y=>y.id!==x.id);persist()}};
+  btns.append(edit,del);right.append(val,btns);div.append(left,right);box.append(div);
+ });
+}
+function editTx(id){let x=items.find(y=>y.id===id);if(!x)return;$('editId').value=x.id;$('type').value=x.type;$('owner').value=x.owner;$('amountInput').value=x.amount;$('date').value=x.date;$('titleInput').value=x.title;$('formTitle').textContent='ویرایش تراکنش';$('saveBtn').textContent='ذخیره تغییرات';$('cancelEdit').style.display='block';window.scrollTo({top:0,behavior:'smooth'})}
+function resetForm(){$('txForm').reset();$('date').value=today();$('editId').value='';$('formTitle').textContent='ثبت درآمد یا هزینه';$('saveBtn').textContent='ثبت تراکنش';$('cancelEdit').style.display='none'}
+$('cancelEdit').onclick=resetForm;
+$('txForm').onsubmit=e=>{e.preventDefault();let amount=Number($('amountInput').value);if(!Number.isFinite(amount)||amount<=0)return alert('مبلغ را درست وارد کن');
+ let jalaliDate=normalizeDate($('date').value);
+ if(!/^\d{4}\/\d{2}\/\d{2}$/.test(jalaliDate))return alert('تاریخ را به شکل ۱۴۰۵/۰۹/۱۸ وارد کن');
+ let obj={id:$('editId').value?Number($('editId').value):Date.now(),type:$('type').value,owner:$('owner').value,amount,date:jalaliDate,title:$('titleInput').value.trim()};
+ if(!obj.title)return alert('عنوان را وارد کن');let i=items.findIndex(x=>x.id===obj.id);if(i>=0)items[i]=obj;else items.push(obj);persist();resetForm()};
+$('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify({app:'hesabyar',version:1,items},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hesabyar-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());let arr=Array.isArray(data)?data:data.items;if(!Array.isArray(arr))throw Error();if(confirm('اطلاعات فعلی با فایل پشتیبان جایگزین شود؟')){items=arr;persist();alert('بازیابی انجام شد')}}catch(err){alert('فایل پشتیبان معتبر نیست')}e.target.value=''};
+$('clearBtn').onclick=()=>{if(confirm('همه تراکنش‌ها برای همیشه از این مرورگر پاک شوند؟')){items=[];persist()}};
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
