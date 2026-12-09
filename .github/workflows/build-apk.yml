@@ -36,6 +36,11 @@ jobs:
       - name: Extract project
         run: unzip -o Hesabyar-Android-Project.zip -d project
 
+      - name: Apply updated MainActivity
+        run: |
+          mkdir -p project/app/src/main/java/ir/hesabyar/app
+          cp MainActivity.java project/app/src/main/java/ir/hesabyar/app/MainActivity.java
+
       - name: Build APK
         run: |
           cd project
