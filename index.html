@@ -36,9 +36,10 @@ button:disabled{opacity:.5}
 .income{color:#16834f}.expense{color:#c04444}
 .actions{display:flex;gap:6px;margin-top:8px}
 .actions button{padding:7px 10px;font-size:12px}
-#app{display:none}
+#app,#resetPassword{display:none}
 #login{max-width:460px;margin:35px auto}
-#message{font-size:13px;color:#b43e3e;white-space:pre-wrap}
+#resetPassword{max-width:460px;margin:35px auto}
+#message,#resetMessage{font-size:13px;color:#b43e3e;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -50,6 +51,8 @@ button:disabled{opacity:.5}
 </header>
 
 <div class="wrap">
+
+<!-- ورود -->
 <section id="login" class="card">
 <h2>ورود به حساب‌یار</h2>
 <label>ایمیل</label>
@@ -57,11 +60,26 @@ button:disabled{opacity:.5}
 <label>رمز عبور</label>
 <input id="password" type="password" placeholder="رمز عبور">
 <button id="loginBtn" style="width:100%">ورود</button>
+<button id="forgotBtn" class="secondary" style="width:100%;margin-top:8px">فراموشی رمز عبور</button>
 <p id="message"></p>
-<p class="muted">برای ورود باید حساب کاربری شما قبلاً در پنل Supabase ساخته شده باشد.</p>
+<p class="muted">برای ورود باید حساب کاربری شما قبلاً در پنل ساخته شده باشد.</p>
 </section>
 
+<!-- تعیین رمز جدید -->
+<section id="resetPassword" class="card">
+<h2>تعیین رمز عبور جدید</h2>
+<p class="muted">رمز جدید خود را دو بار وارد کنید.</p>
+<label>رمز جدید</label>
+<input id="newPassword" type="password" placeholder="حداقل ۶ کاراکتر">
+<label>تکرار رمز جدید</label>
+<input id="confirmPassword" type="password" placeholder="تکرار رمز جدید">
+<button id="resetBtn" style="width:100%">ثبت رمز جدید</button>
+<p id="resetMessage"></p>
+</section>
+
+<!-- برنامه اصلی -->
 <section id="app">
+
 <div class="card">
 <div class="row" style="align-items:center">
 <div style="flex:2">
@@ -121,12 +139,14 @@ button:disabled{opacity:.5}
 </div>
 <p class="muted">پشتیبان شامل اطلاعات تراکنش‌های مشترک خانواده است.</p>
 </div>
+
 </section>
 </div>
 
 <script>
 const SUPABASE_URL = 'https://klgcwoizaussfmpzmctr.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_GyzrCeUzgGexXYpy6HaXEg_MY8BWibX';
+const SITE_URL = 'https://apoorveysi-arch.github.io/hesabyar-android/';
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const HOUSEHOLD = 'amir-nazanin';
 
@@ -134,6 +154,7 @@ let currentUser = null;
 let transactions = [];
 let editingId = null;
 let channel = null;
+let recoveryMode = false;
 
 const $ = id => document.getElementById(id);
 
@@ -154,11 +175,75 @@ function formMessage(text){
 }
 function showLogin(){
  $('login').style.display='block';
+ $('resetPassword').style.display='none';
+ $('app').style.display='none';
+}
+function showReset(){
+ $('login').style.display='none';
+ $('resetPassword').style.display='block';
  $('app').style.display='none';
 }
 function showApp(){
  $('login').style.display='none';
+ $('resetPassword').style.display='none';
  $('app').style.display='block';
+}
+
+async function requestPasswordReset(){
+ message('');
+ const email=$('email').value.trim();
+ if(!email){
+  message('ابتدا ایمیل حساب خود را وارد کن.');
+  return;
+ }
+ $('forgotBtn').disabled=true;
+ message('در حال ارسال لینک بازیابی...');
+ const {error}=await db.auth.resetPasswordForEmail(email,{
+  redirectTo:SITE_URL
+ });
+ $('forgotBtn').disabled=false;
+ if(error){
+  message('خطا در ارسال ایمیل: '+error.message);
+  return;
+ }
+ message('لینک بازیابی به ایمیل شما ارسال شد. ایمیل را باز کن و لینک را بزن.');
+}
+
+async function saveNewPassword(){
+ $('resetMessage').textContent='';
+ const password=$('newPassword').value;
+ const confirm=$('confirmPassword').value;
+
+ if(password.length<6){
+  $('resetMessage').textContent='رمز باید حداقل ۶ کاراکتر باشد.';
+  return;
+ }
+ if(password!==confirm){
+  $('resetMessage').textContent='دو رمز واردشده یکسان نیستند.';
+  return;
+ }
+
+ $('resetBtn').disabled=true;
+ $('resetMessage').textContent='در حال ثبت رمز جدید...';
+
+ const {data,error}=await db.auth.updateUser({password});
+
+ $('resetBtn').disabled=false;
+
+ if(error){
+  $('resetMessage').textContent='خطا در تغییر رمز: '+error.message;
+  return;
+ }
+
+ currentUser=data.user;
+ recoveryMode=false;
+ $('newPassword').value='';
+ $('confirmPassword').value='';
+ showApp();
+ clearForm();
+ await loadItems();
+ startRealtime();
+ alert('رمز عبور با موفقیت تغییر کرد.');
 }
 
 async function loadItems(){
@@ -167,6 +252,7 @@ async function loadItems(){
   .select('*')
   .eq('household_id',HOUSEHOLD)
   .order('created_at',{ascending:false});
+
  if(error){
   $('syncStatus').textContent='خطا در دریافت اطلاعات: '+error.message;
   return;
@@ -178,6 +264,7 @@ async function loadItems(){
 
 function render(){
  let income=0,expense=0,amir=0,nazanin=0;
+
  transactions.forEach(t=>{
   const value=Number(t.amount);
   if(t.type==='income'){
@@ -190,6 +277,7 @@ function render(){
    else nazanin-=value;
   }
  });
+
  $('totalBalance').textContent=money(income-expense);
  $('amirBalance').textContent=money(amir);
  $('nazaninBalance').textContent=money(nazanin);
@@ -200,6 +288,7 @@ function render(){
   $('transactions').innerHTML='<p class="muted">هنوز تراکنشی ثبت نشده است.</p>';
   return;
  }
+
  $('transactions').innerHTML=transactions.map(t=>`
  <div class="item">
   <div class="itemtop">
@@ -217,6 +306,7 @@ function render(){
   </div>
  </div>`).join('');
 }
+
 function escapeHTML(value){
  return String(value??'').replace(/[&<>"']/g,c=>({
  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -240,12 +330,15 @@ async function saveItem(){
  const amount=Number($('amount').value);
  const title=$('title').value.trim();
  const date=$('date').value.trim();
+
  if(!amount||amount<=0||!title||!date){
   formMessage('لطفاً مبلغ، تاریخ و عنوان را کامل وارد کن.');
   return;
  }
+
  $('saveBtn').disabled=true;
  formMessage('در حال ذخیره...');
+
  const record={
   household_id:HOUSEHOLD,
   owner:$('owner').value,
@@ -254,19 +347,24 @@ async function saveItem(){
   transaction_date:date,
   title:title
  };
+
  let result;
  if(editingId){
+  record.updated_at=new Date().toISOString();
   result=await db.from('transactions').update(record)
    .eq('id',editingId).eq('household_id',HOUSEHOLD);
  }else{
   record.created_by=currentUser.id;
   result=await db.from('transactions').insert(record);
  }
+
  $('saveBtn').disabled=false;
+
  if(result.error){
   formMessage('خطا در ذخیره: '+result.error.message);
   return;
  }
+
  clearForm();
  formMessage('با موفقیت ذخیره شد.');
  await loadItems();
@@ -275,6 +373,7 @@ async function saveItem(){
 window.editItem=function(id){
  const t=transactions.find(x=>Number(x.id)===Number(id));
  if(!t)return;
+
  editingId=t.id;
  $('type').value=t.type;
  $('owner').value=t.owner;
@@ -289,8 +388,10 @@ window.editItem=function(id){
 
 window.deleteItem=async function(id){
  if(!confirm('این تراکنش حذف شود؟'))return;
+
  const {error}=await db.from('transactions').delete()
   .eq('id',id).eq('household_id',HOUSEHOLD);
+
  if(error){
   alert('خطا در حذف: '+error.message);
   return;
@@ -300,6 +401,7 @@ window.deleteItem=async function(id){
 
 function startRealtime(){
  if(channel) db.removeChannel(channel);
+
  channel=db.channel('household-transactions')
   .on('postgres_changes',{
    event:'*',
@@ -314,17 +416,21 @@ async function login(){
  message('');
  const email=$('email').value.trim();
  const password=$('password').value;
+
  if(!email||!password){
   message('ایمیل و رمز عبور را وارد کن.');
   return;
  }
+
  $('loginBtn').disabled=true;
  const {data,error}=await db.auth.signInWithPassword({email,password});
  $('loginBtn').disabled=false;
+
  if(error){
   message('ورود ناموفق بود: '+error.message);
   return;
  }
+
  currentUser=data.user;
  showApp();
  clearForm();
@@ -358,6 +464,7 @@ async function importData(file){
   const records=JSON.parse(await file.text());
   if(!Array.isArray(records))throw new Error('ساختار فایل معتبر نیست');
   if(!confirm('اطلاعات این فایل به حساب مشترک اضافه شود؟'))return;
+
   const rows=records.map(t=>({
    household_id:HOUSEHOLD,
    owner:t.owner,
@@ -367,14 +474,18 @@ async function importData(file){
    title:String(t.title),
    created_by:currentUser.id
   }));
+
   if(rows.some(t=>!['amir','nazanin'].includes(t.owner)||
-   !['income','expense'].includes(t.type)||!t.amount||!t.title||!t.transaction_date)){
+   !['income','expense'].includes(t.type)||!t.amount||
+   !t.title||!t.transaction_date)){
    throw new Error('برخی اطلاعات فایل معتبر نیستند');
   }
+
   if(rows.length){
    const {error}=await db.from('transactions').insert(rows);
    if(error)throw error;
   }
+
   await loadItems();
   alert('بازیابی انجام شد.');
  }catch(e){
@@ -383,21 +494,48 @@ async function importData(file){
 }
 
 $('loginBtn').addEventListener('click',login);
-$('password').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+$('password').addEventListener('keydown',e=>{
+ if(e.key==='Enter')login();
+});
+$('forgotBtn').addEventListener('click',requestPasswordReset);
+$('resetBtn').addEventListener('click',saveNewPassword);
 $('logoutBtn').addEventListener('click',logout);
 $('saveBtn').addEventListener('click',saveItem);
 $('cancelBtn').addEventListener('click',clearForm);
 $('refreshBtn').addEventListener('click',loadItems);
 $('exportBtn').addEventListener('click',exportData);
 $('importBtn').addEventListener('click',()=>$('importFile').click());
+
 $('importFile').addEventListener('change',e=>{
  if(e.target.files[0])importData(e.target.files[0]);
  e.target.value='';
 });
 
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==='PASSWORD_RECOVERY'){
+  recoveryMode=true;
+  showReset();
+ }
+});
+
 (async function init(){
  $('date').value=today();
- const {data}=await db.auth.getSession();
+
+ const {data,error}=await db.auth.getSession();
+
+ if(error){
+  showLogin();
+  return;
+ }
+
+ const isRecovery=location.hash.includes('type=recovery');
+
+ if(isRecovery){
+  recoveryMode=true;
+  showReset();
+  return;
+ }
+
  if(data.session){
   currentUser=data.session.user;
   showApp();
