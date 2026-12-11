@@ -29,6 +29,7 @@ button.secondary{background:var(--mint);color:var(--green)}button.danger{backgro
 .progress{height:8px;background:#edf1ee;border-radius:8px;overflow:hidden;margin-top:8px}.progress span{display:block;height:100%;background:#248267}
 @media(max-width:390px){.tabs button{font-size:10px}.amount{font-size:21px}}
 </style>
+<link rel="stylesheet" href="https://unpkg.com/@majidh1/jalalidatepicker/dist/jalalidatepicker.min.css">
 </head>
 <body>
 <header><div class="wrap"><h1>حساب‌یار امیر و نازنین</h1><p>مدیریت هوشمند دخل‌وخرج خانواده</p></div></header>
@@ -59,7 +60,7 @@ button.secondary{background:var(--mint);color:var(--green)}button.danger{backgro
 <label>صاحب حساب</label><select id="owner"><option value="amir">امیر</option><option value="nazanin">نازنین</option></select>
 <label>دسته‌بندی</label><select id="category"><option>خوراک</option><option>رفت‌وآمد</option><option>خانه و قبض</option><option>قسط و بدهی</option><option>خرید</option><option>درمان</option><option>تفریح</option><option>حقوق و درآمد</option><option>سایر</option></select>
 <label>مبلغ به تومان</label><input id="amount" type="number" inputmode="numeric" placeholder="مثلاً ۵۰۰۰۰۰">
-<label>تاریخ</label><input id="date" type="text" placeholder="مثلاً ۱۴۰۵/۰۹/۱۹">
+<label>تاریخ خرید / تراکنش</label><input id="date" type="text" data-jdp data-jdp-only-date placeholder="انتخاب تاریخ شمسی">
 <label>عنوان</label><input id="title" type="text" placeholder="مثلاً خرید خانه">
 <div class="row"><button id="saveBtn">ثبت تراکنش</button><button id="cancelBtn" class="secondary" style="display:none">لغو ویرایش</button></div><p id="formMessage" class="muted"></p>
 </div>
@@ -67,7 +68,7 @@ button.secondary{background:var(--mint);color:var(--green)}button.danger{backgro
 </div>
 
 <div id="reportsPanel" class="panel">
-<div class="card"><h2>تحلیل هزینه‌ها</h2><div class="row"><div><label>ماه شمسی (مثلاً ۱۴۰۵/۰۹)</label><input id="reportMonth" placeholder="۱۴۰۵/۰۹"></div><div style="align-self:end"><button id="reportBtn">نمایش گزارش</button></div></div><div id="reportSummary"></div><div id="categoryReport"></div></div>
+<div class="card"><h2>تحلیل هزینه‌ها</h2><div class="row"><div><label>ماه گزارش (با لمس، یک روز از ماه موردنظر را انتخاب کن)</label><input id="reportMonth" type="text" data-jdp data-jdp-only-date placeholder="انتخاب ماه شمسی"></div><div style="align-self:end"><button id="reportBtn">نمایش گزارش</button></div></div><div id="reportSummary"></div><div id="categoryReport"></div></div>
 <div class="card"><h2>هشدار سقف هزینه</h2><p class="muted">برای هر دسته سقف ماهانه تعیین کن؛ وقتی خرج از سقف بگذرد هشدار می‌بینی.</p>
 <label>دسته</label><select id="budgetCategory"><option>خوراک</option><option>رفت‌وآمد</option><option>خانه و قبض</option><option>قسط و بدهی</option><option>خرید</option><option>درمان</option><option>تفریح</option><option>سایر</option></select>
 <label>سقف ماهانه به تومان</label><input id="budgetAmount" type="number" placeholder="مثلاً ۵۰۰۰۰۰۰"><button id="budgetSave">ذخیره سقف هزینه</button><div id="budgets"></div>
@@ -81,13 +82,15 @@ button.secondary{background:var(--mint);color:var(--green)}button.danger{backgro
 
 <div id="billsPanel" class="panel">
 <div class="card"><h2>قسط‌ها و یادآورها</h2><div id="billAlerts"></div><div id="bills"></div></div>
-<div class="card"><h2>ثبت قسط جدید</h2><label>عنوان قسط</label><input id="billTitle" placeholder="مثلاً قسط وام"><label>مبلغ به تومان</label><input id="billAmount" type="number" placeholder="مثلاً ۱۸۰۰۰۰۰"><label>تاریخ سررسید</label><input id="billDate" type="date"><label>صاحب قسط</label><select id="billOwner"><option value="amir">امیر</option><option value="nazanin">نازنین</option></select><label><input id="billRepeat" type="checkbox" style="width:auto;margin:0 6px">هر ماه تکرار شود</label><button id="billSave">ذخیره یادآور قسط</button><p class="muted">یادآوری داخل برنامه و اعلان گوشی هنگام باز بودن برنامه فعال می‌شود. برای هشدار قطعی وقتی برنامه کاملاً بسته است، نسخه اندروید به قابلیت اعلان بومی نیاز دارد.</p><p id="billMsg" class="muted"></p></div>
+<div class="card"><h2>ثبت قسط جدید</h2><label>عنوان قسط</label><input id="billTitle" placeholder="مثلاً قسط وام"><label>مبلغ به تومان</label><input id="billAmount" type="number" placeholder="مثلاً ۱۸۰۰۰۰۰"><label>تاریخ سررسید (شمسی)</label><input id="billDate" type="text" data-jdp data-jdp-only-date data-jdp-target-value-input="#billDateGregorian" data-jdp-target-value-type="gregorian" placeholder="انتخاب تاریخ شمسی"><input id="billDateGregorian" type="hidden"><label>صاحب قسط</label><select id="billOwner"><option value="amir">امیر</option><option value="nazanin">نازنین</option></select><label><input id="billRepeat" type="checkbox" style="width:auto;margin:0 6px">هر ماه تکرار شود</label><button id="billSave">ذخیره یادآور قسط</button><p class="muted">یادآوری داخل برنامه و اعلان گوشی هنگام باز بودن برنامه فعال می‌شود. برای هشدار قطعی وقتی برنامه کاملاً بسته است، نسخه اندروید به قابلیت اعلان بومی نیاز دارد.</p><p id="billMsg" class="muted"></p></div>
 </div>
 
 <div class="card"><h2>پشتیبان اطلاعات</h2><div class="row"><button id="exportBtn" class="secondary">دریافت پشتیبان</button><button id="importBtn" class="secondary">بازیابی پشتیبان</button><input id="importFile" type="file" accept="application/json" hidden></div></div>
 </section></div>
 
+<script src="https://unpkg.com/@majidh1/jalalidatepicker/dist/jalalidatepicker.min.js"></script>
 <script>
+jalaliDatepicker.startWatch({persianDigits:true,targetValueInput:'attr',targetValueType:'attr'});
 const SUPABASE_URL='https://klgcwoizaussfmpzmctr.supabase.co';
 const SUPABASE_KEY='sb_publishable_GyzrCeUzgGexXYpy6HaXEg_MY8BWibX';
 const HOUSEHOLD='amir-nazanin';
@@ -96,14 +99,19 @@ let currentUser=null,transactions=[],templates=[],bills=[],budgets=[],editingId=
 const $=id=>document.getElementById(id);
 const fa=n=>Number(n||0).toLocaleString('fa-IR');
 const money=n=>fa(n)+' تومان';
-const today=()=>new Intl.DateTimeFormat('fa-IR-u-ca-persian').format(new Date());
+const today=()=>new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/-/g,'/');
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function isoToJalali(iso){if(!iso)return '';return new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(iso+'T12:00:00')).replace(/-/g,'/')}
 function showLogin(){$('login').style.display='block';$('app').style.display='none'}
 function showApp(){$('login').style.display='none';$('app').style.display='block'}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function currentMonth(){return new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit'}).format(new Date()).replace(/\s/g,'')}
 function digitsEn(s){return String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))}
 function digitsFa(s){return String(s).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)])}
-function monthOf(s){return digitsEn(s).replace(/\s/g,'').slice(0,7)}
+function jalaliDateFromISO(iso){const m=digitsEn(String(iso||'')).match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return String(iso||'');const d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]),12);return new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}).format(d).replace(/\u200f/g,'').replace(/-/g,'/')}
+function dateForDisplay(value){return /^\d{4}-\d{2}-\d{2}/.test(digitsEn(String(value||'')))?jalaliDateFromISO(value):String(value||'')}
+function setBillDateToday(){const now=new Date();$('billDate').value=today();$('billDateGregorian').value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')}
+function monthOf(s){let value=String(s||'').trim();if(/^\d{4}-\d{2}-\d{2}/.test(digitsEn(value)))value=jalaliDateFromISO(value);return digitsEn(value).replace(/\s/g,'').slice(0,7)}
 function previousMonth(m){let [y,mo]=digitsEn(m).split('/').map(Number);if(!y||!mo)return '';if(mo===1){y--;mo=12}else mo--;return digitsFa(String(y)+'/'+String(mo).padStart(2,'0'))}
 function notify(text){if('Notification'in window&&Notification.permission==='granted')new Notification('حساب‌یار',{body:text});}
 async function loadAll(){
@@ -117,7 +125,7 @@ async function loadAll(){
 function renderAll(){
  let inc=0,exp=0,a=0,n=0;transactions.forEach(t=>{let v=Number(t.amount);if(t.type==='income'){inc+=v;if(t.owner==='amir')a+=v;else n+=v}else{exp+=v;if(t.owner==='amir')a-=v;else n-=v}});
  $('totalBalance').textContent=money(inc-exp);$('amirBalance').textContent=money(a);$('nazaninBalance').textContent=money(n);$('totalIncome').textContent=money(inc);$('totalExpense').textContent=money(exp);
- $('transactions').innerHTML=transactions.length?transactions.map(t=>`<div class="item"><div class="itemtop"><div><b>${esc(t.title)}</b><div class="muted">${t.owner==='amir'?'امیر':'نازنین'} · ${esc(t.category||'سایر')} · ${esc(t.transaction_date)}</div></div><b class="${t.type==='income'?'income':'expense'}">${t.type==='income'?'+':'−'} ${money(t.amount)}</b></div><div class="actions"><button class="secondary" onclick="editTx(${t.id})">ویرایش</button><button class="danger" onclick="deleteTx(${t.id})">حذف</button></div></div>`).join(''):'<p class="muted">هنوز تراکنشی ثبت نشده است.</p>';
+ $('transactions').innerHTML=transactions.length?transactions.map(t=>`<div class="item"><div class="itemtop"><div><b>${esc(t.title)}</b><div class="muted">${t.owner==='amir'?'امیر':'نازنین'} · ${esc(t.category||'سایر')} · ${esc(dateForDisplay(t.transaction_date))}</div></div><b class="${t.type==='income'?'income':'expense'}">${t.type==='income'?'+':'−'} ${money(t.amount)}</b></div><div class="actions"><button class="secondary" onclick="editTx(${t.id})">ویرایش</button><button class="danger" onclick="deleteTx(${t.id})">حذف</button></div></div>`).join(''):'<p class="muted">هنوز تراکنشی ثبت نشده است.</p>';
  $('templates').innerHTML=templates.length?templates.map(t=>`<button class="quick" onclick="useTemplate(${t.id})"><b>＋ ${esc(t.title)}</b><small>${money(t.amount)} · ${t.owner==='amir'?'امیر':'نازنین'}</small><div class="actions"><span class="pill">ثبت سریع</span><span class="pill" onclick="event.stopPropagation();deleteTemplate(${t.id})">حذف</span></div></button>`).join(''):'<p class="muted">هنوز هزینه آماده‌ای ثبت نشده است.</p>';
  renderBills();renderReport();
 }
@@ -130,20 +138,20 @@ async function saveTx(){
  const {error}=await q;if(error){$('formMessage').textContent=error.message;return}
  clearTx();$('formMessage').textContent='ثبت شد.';await loadAll();
 }
-window.editTx=id=>{let t=transactions.find(x=>x.id===id);if(!t)return;editingId=id;$('type').value=t.type;$('owner').value=t.owner;$('category').value=t.category||'سایر';$('amount').value=t.amount;$('date').value=t.transaction_date;$('title').value=t.title;$('formTitle').textContent='ویرایش تراکنش';$('saveBtn').textContent='ذخیره تغییرات';$('cancelBtn').style.display='block';window.scrollTo({top:0,behavior:'smooth'})};
+window.editTx=id=>{let t=transactions.find(x=>x.id===id);if(!t)return;editingId=id;$('type').value=t.type;$('owner').value=t.owner;$('category').value=t.category||'سایر';$('amount').value=t.amount;$('date').value=dateForDisplay(t.transaction_date);$('title').value=t.title;$('formTitle').textContent='ویرایش تراکنش';$('saveBtn').textContent='ذخیره تغییرات';$('cancelBtn').style.display='block';window.scrollTo({top:0,behavior:'smooth'})};
 window.deleteTx=async id=>{if(confirm('این تراکنش حذف شود؟')){let {error}=await db.from('transactions').delete().eq('id',id);if(error)alert(error.message);else loadAll()}};
 async function saveTemplate(){let title=$('templateTitle').value.trim(),amount=Number($('templateAmount').value);if(!title||!(amount>0)){ $('templateMsg').textContent='عنوان و مبلغ معتبر وارد کن.';return}
 let {error}=await db.from('expense_templates').insert({household_id:HOUSEHOLD,title,amount,owner:$('templateOwner').value,category:$('templateCategory').value,created_by:currentUser.id});
 $('templateMsg').textContent=error?error.message:'هزینه آماده ذخیره شد.';if(!error){$('templateTitle').value='';$('templateAmount').value='';loadAll()}}
 window.useTemplate=id=>{let t=templates.find(x=>x.id===id);if(!t)return;$('type').value='expense';$('owner').value=t.owner;$('category').value=t.category||'سایر';$('amount').value=t.amount;$('title').value=t.title;$('date').value=today();document.querySelector('[data-tab="transactionsPanel"]').click();$('amount').focus()};
 window.deleteTemplate=async id=>{if(confirm('این هزینه آماده حذف شود؟')){let {error}=await db.from('expense_templates').delete().eq('id',id);if(error)alert(error.message);else loadAll()}};
-async function saveBill(){let title=$('billTitle').value.trim(),amount=Number($('billAmount').value),due=$('billDate').value;if(!title||!(amount>0)||!due){$('billMsg').textContent='عنوان، مبلغ و تاریخ سررسید را وارد کن.';return}
+async function saveBill(){let title=$('billTitle').value.trim(),amount=Number($('billAmount').value),due=$('billDateGregorian').value;if(!title||!(amount>0)||!due){$('billMsg').textContent='عنوان، مبلغ و تاریخ سررسید را وارد کن.';return}
 let {error}=await db.from('installments').insert({household_id:HOUSEHOLD,title,amount,due_date:due,owner:$('billOwner').value,repeat_monthly:$('billRepeat').checked,paid:false,created_by:currentUser.id});
 $('billMsg').textContent=error?error.message:'یادآور قسط ذخیره شد.';if(!error){$('billTitle').value='';$('billAmount').value='';loadAll()}}
 function renderBills(){
  const now=new Date();let open=bills.filter(b=>!b.paid).sort((x,y)=>x.due_date.localeCompare(y.due_date));
  $('billAlerts').innerHTML=open.length?open.map(b=>{let days=Math.ceil((new Date(b.due_date+'T00:00:00')-new Date(now.toDateString()))/86400000);return `<div class="notice">${esc(b.title)} · ${money(b.amount)} · ${days<0?'عقب‌افتاده '+fa(Math.abs(days))+' روز':days===0?'سررسید امروز':'مانده '+fa(days)+' روز'}</div>`}).join(''):'<p class="muted">قسط پرداخت‌نشده‌ای نداری.</p>';
- $('bills').innerHTML=bills.length?bills.map(b=>`<div class="item"><div class="itemtop"><div><b>${esc(b.title)}</b><div class="muted">${b.owner==='amir'?'امیر':'نازنین'} · سررسید ${esc(b.due_date)} ${b.repeat_monthly?'· ماهانه':''}</div></div><b>${money(b.amount)}</b></div><div class="actions">${b.paid?'<span class="pill">پرداخت شده</span>':`<button onclick="payBill(${b.id})">ثبت پرداخت</button>`}<button class="danger" onclick="deleteBill(${b.id})">حذف</button></div></div>`).join(''):'<p class="muted">هنوز قسطی ثبت نشده است.</p>';
+ $('bills').innerHTML=bills.length?bills.map(b=>`<div class="item"><div class="itemtop"><div><b>${esc(b.title)}</b><div class="muted">${b.owner==='amir'?'امیر':'نازنین'} · سررسید ${esc(jalaliDateFromISO(b.due_date))} ${b.repeat_monthly?'· ماهانه':''}</div></div><b>${money(b.amount)}</b></div><div class="actions">${b.paid?'<span class="pill">پرداخت شده</span>':`<button onclick="payBill(${b.id})">ثبت پرداخت</button>`}<button class="danger" onclick="deleteBill(${b.id})">حذف</button></div></div>`).join(''):'<p class="muted">هنوز قسطی ثبت نشده است.</p>';
 }
 window.payBill=async id=>{let b=bills.find(x=>x.id===id);if(!b)return;if(!confirm('قسط پرداخت‌شده علامت بخورد و هزینه آن در تراکنش‌ها ثبت شود؟'))return;
 let {error}=await db.from('transactions').insert({household_id:HOUSEHOLD,owner:b.owner,type:'expense',category:'قسط و بدهی',amount:b.amount,transaction_date:today(),title:'پرداخت '+b.title,created_by:currentUser.id});if(error){alert(error.message);return}
@@ -151,8 +159,8 @@ if(b.repeat_monthly){let d=new Date(b.due_date+'T12:00:00');d.setMonth(d.getMont
 window.deleteBill=async id=>{if(confirm('یادآور این قسط حذف شود؟')){let {error}=await db.from('installments').delete().eq('id',id);if(error)alert(error.message);else loadAll()}};
 function checkDueBills(){let todayISO=new Date().toISOString().slice(0,10);let key='hesabyar_due_'+todayISO;let already=JSON.parse(localStorage.getItem(key)||'[]');let due=bills.filter(b=>!b.paid&&b.due_date<=todayISO&&!already.includes(b.id));if(due.length){due.forEach(b=>notify('موعد قسط '+b.title+' به مبلغ '+money(b.amount)+' رسیده است.'));localStorage.setItem(key,JSON.stringify([...already,...due.map(b=>b.id)]))}}
 function renderReport(){
- let m=$('reportMonth').value.trim()||currentMonth();let rows=transactions.filter(t=>monthOf(t.transaction_date)===monthOf(m)&&t.type==='expense');let total=rows.reduce((s,t)=>s+Number(t.amount),0);let pm=previousMonth(m);let prev=transactions.filter(t=>monthOf(t.transaction_date)===monthOf(pm)&&t.type==='expense').reduce((s,t)=>s+Number(t.amount),0);let diff=total-prev;let change=prev?Math.round(Math.abs(diff)/prev*100):0;let compare=prev===0?'برای ماه قبل هزینه‌ای ثبت نشده':diff>0?'افزایش '+fa(change)+'٪ نسبت به ماه قبل':diff<0?'کاهش '+fa(change)+'٪ نسبت به ماه قبل':'بدون تغییر نسبت به ماه قبل';
- $('reportSummary').innerHTML=`<div class="stats"><div class="stat"><small>هزینه ${esc(m)}</small><b>${money(total)}</b></div><div class="stat"><small>ماه قبل (${esc(pm)})</small><b>${money(prev)}</b></div><div class="stat"><small>تعداد پرداخت‌ها</small><b>${fa(rows.length)}</b></div><div class="stat"><small>مقایسه</small><b style="font-size:13px;color:${diff>0?'#bd4a4a':'#16834f'}">${compare}</b></div></div>`;
+ let m=monthOf($('reportMonth').value.trim()||currentMonth());let mFa=digitsFa(m);let rows=transactions.filter(t=>monthOf(t.transaction_date)===monthOf(m)&&t.type==='expense');let total=rows.reduce((s,t)=>s+Number(t.amount),0);let pm=previousMonth(m);let prev=transactions.filter(t=>monthOf(t.transaction_date)===monthOf(pm)&&t.type==='expense').reduce((s,t)=>s+Number(t.amount),0);let diff=total-prev;let change=prev?Math.round(Math.abs(diff)/prev*100):0;let compare=prev===0?'برای ماه قبل هزینه‌ای ثبت نشده':diff>0?'افزایش '+fa(change)+'٪ نسبت به ماه قبل':diff<0?'کاهش '+fa(change)+'٪ نسبت به ماه قبل':'بدون تغییر نسبت به ماه قبل';
+ $('reportSummary').innerHTML=`<div class="stats"><div class="stat"><small>هزینه ${esc(mFa)}</small><b>${money(total)}</b></div><div class="stat"><small>ماه قبل (${esc(pm)})</small><b>${money(prev)}</b></div><div class="stat"><small>تعداد پرداخت‌ها</small><b>${fa(rows.length)}</b></div><div class="stat"><small>مقایسه</small><b style="font-size:13px;color:${diff>0?'#bd4a4a':'#16834f'}">${compare}</b></div></div>`;
  let sums={};rows.forEach(t=>sums[t.category||'سایر']=(sums[t.category||'سایر']||0)+Number(t.amount));
  let sorted=Object.entries(sums).sort((a,b)=>b[1]-a[1]);$('categoryReport').innerHTML=sorted.length?'<h3 style="font-size:14px">بیشترین هزینه‌ها</h3>'+sorted.map(([c,v])=>`<div class="item"><div class="itemtop"><b>${esc(c)}</b><b>${money(v)}</b></div><div class="progress"><span style="width:${total?Math.round(v/total*100):0}%"></span></div><small class="muted">${fa(total?Math.round(v/total*100):0)}٪ از هزینه ماه</small></div>`).join(''):'<p class="muted">برای این ماه هزینه‌ای ثبت نشده.</p>';
  let bhtml=budgets.map(b=>{let spent=rows.filter(t=>(t.category||'سایر')===b.category).reduce((s,t)=>s+Number(t.amount),0);let pct=Math.round(spent/Number(b.limit_amount)*100);return `<div class="item"><div class="itemtop"><b>${esc(b.category)}</b><b>${money(spent)} / ${money(b.limit_amount)}</b></div><div class="progress"><span style="width:${Math.min(100,pct)}%;background:${pct>100?'#bd4a4a':'#248267'}"></span></div>${pct>100?'<div class="notice">هشدار: سقف این دسته رد شده است.</div>':''}<div class="actions"><button class="danger" onclick="deleteBudget(${b.id})">حذف سقف</button></div></div>`}).join('');
@@ -187,7 +195,7 @@ async function enterApp(){
  if(check.data!==true){showLogin();return}
  currentUser=data.session.user;showApp();
  if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();
- $('date').value=today();$('reportMonth').value=currentMonth();$('billDate').value=new Date().toISOString().slice(0,10);
+ $('date').value=today();$('reportMonth').value=currentMonth()+'/01';setBillDateToday();
  await loadAll();startRealtime();
 }
 async function logout(){
@@ -201,7 +209,7 @@ async function importData(file){try{let data=JSON.parse(await file.text());let t
 document.querySelectorAll('.tabs button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));btn.classList.add('active');$(btn.dataset.tab).classList.add('active')}));
 $('loginBtn').onclick=login;$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')login()});$('logoutBtn').onclick=logout;$('saveBtn').onclick=saveTx;$('cancelBtn').onclick=clearTx;$('refreshBtn').onclick=loadAll;$('templateSave').onclick=saveTemplate;$('billSave').onclick=saveBill;$('budgetSave').onclick=saveBudget;$('reportBtn').onclick=renderReport;$('exportBtn').onclick=exportData;$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value=''};
 (async()=>{
- $('date').value=today();$('reportMonth').value=currentMonth();$('billDate').value=new Date().toISOString().slice(0,10);
+ $('date').value=today();$('reportMonth').value=currentMonth()+'/01';setBillDateToday();
  try{
   const {data,error}=await db.auth.getSession();if(error)throw error;
   if(!data.session){showLogin();return}
